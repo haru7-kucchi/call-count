@@ -3,6 +3,8 @@ import type { CategoryKey, Counts } from '../lib/categories'
 import {
   STORAGE_KEY,
   addRecord,
+  deleteDay,
+  emptyData,
   importDays,
   loadData,
   pruneUndo,
@@ -57,5 +59,8 @@ export function useCallData(today: string) {
     [commit],
   )
 
-  return { data, record, undo, importData }
+  const removeDay = useCallback((date: string) => commit(deleteDay(ref.current, date)), [commit])
+  const removeAll = useCallback(() => commit(emptyData()), [commit])
+
+  return { data, record, undo, importData, removeDay, removeAll }
 }

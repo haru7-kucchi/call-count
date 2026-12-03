@@ -6,6 +6,7 @@ import {
   canUndo,
   emptyData,
   getDay,
+  deleteDay,
   importDays,
   loadData,
   parseData,
@@ -124,5 +125,16 @@ describe('取り込み', () => {
     expect(getDay(d, D1)).toMatchObject({ noAnswer: 0, appointment: 4 })
     expect(getDay(d, D2).rejected).toBe(1)
     expect(d.undo).toEqual([{ date: D2, key: 'rejected' }])
+  })
+})
+
+describe('削除', () => {
+  it('指定日だけ削除し、その日の取り消し履歴も消える', () => {
+    let d = addRecord(addRecord(emptyData(), D1, 'noAnswer'), D2, 'rejected')
+    d = deleteDay(d, D1)
+    expect(D1 in d.days).toBe(false)
+    expect(getDay(d, D2).rejected).toBe(1)
+    expect(d.undo).toEqual([{ date: D2, key: 'rejected' }])
+    expect(deleteDay(d, '2020-01-01')).toBe(d)
   })
 })

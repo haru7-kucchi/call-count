@@ -66,6 +66,14 @@ export function importDays(data: AppData, days: Record<string, Counts>): AppData
   }
 }
 
+/** 指定日の記録を削除（その日の取り消し履歴も破棄） */
+export function deleteDay(data: AppData, date: string): AppData {
+  if (!(date in data.days)) return data
+  const days = { ...data.days }
+  delete days[date]
+  return { ...data, days, undo: data.undo.filter((u) => u.date !== date) }
+}
+
 function toCount(v: unknown): number {
   return typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.floor(v) : 0
 }

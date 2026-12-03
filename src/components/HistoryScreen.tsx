@@ -9,6 +9,8 @@ interface Props {
   days: Record<string, Counts>
   onBack: () => void
   onImport: (days: Record<string, Counts>) => void
+  onDeleteDay: (date: string) => void
+  onDeleteAll: () => void
 }
 
 type Tab = 'daily' | 'monthly'
@@ -47,7 +49,15 @@ function Breakdown({ counts }: { counts: Counts }) {
   )
 }
 
-function SummaryRow({ title, counts, open, onToggle }: { title: string; counts: Counts; open: boolean; onToggle: () => void }) {
+interface RowProps {
+  title: string
+  counts: Counts
+  open: boolean
+  onToggle: () => void
+  onDelete?: () => void
+}
+
+function SummaryRow({ title, counts, open, onToggle, onDelete }: RowProps) {
   const s = computeStats(counts)
   return (
     <li className={`row${open ? ' open' : ''}`}>
@@ -59,12 +69,21 @@ function SummaryRow({ title, counts, open, onToggle }: { title: string; counts: 
           <span className="row-appo">アポ {s.appointment}</span>
         </span>
       </button>
-      {open && <Breakdown counts={counts} />}
+      {open && (
+        <div className="row-body">
+          <Breakdown counts={counts} />
+          {onDelete && (
+            <button type="button" className="danger-btn" onClick={onDelete}>
+              この日の記録を削除
+            </button>
+          )}
+        </div>
+      )}
     </li>
   )
 }
 
-export function HistoryScreen({ today, days, onBack, onImport }: Props) {
+export function HistoryScreen({ today, days, onBack, onImport, onDeleteDay, onDeleteAll }: Props) {
   const fileRef = useRef<HTMLInputElement>(null)
 
   const handleFile = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -84,6 +103,22 @@ export function HistoryScreen({ today, days, onBack, onImport }: Props) {
     if (!window.confirm(msg)) return
     onImport(result.days)
     window.alert(`${dates.length}日分を取り込みました`)
+  }
+
+  const deleteDay = (date: string) => {
+    const n = computeStats(days[date]).total
+    if (!window.confirm(`${formatDayShort(date)}の記録（${n}件）を削除します。\n元に戻せません。よろしいですか？`)) return
+    onDeleteDay(date)
+    setOpenKey(null)
+  }
+
+  const deleteAll = () => {
+    const ok = window.confirm(
+      'すべての記録を削除します。元に戻せません。\n必要なら先に「日別CSV出力」で保存してください。\n本当に削除しますか？',
+    )
+    if (!ok) return
+    onDeleteAll()
+    setOpenKey(null)
   }
 
   const [tab, setTab] = useState<Tab>('daily')
@@ -158,6 +193,7 @@ export function HistoryScreen({ today, days, onBack, onImport }: Props) {
                     counts={days[d]}
                     open={openKey === d}
                     onToggle={() => toggle(d)}
+                    onDelete={() => deleteDay(d)}
                   />
                 ))}
               </ul>
@@ -171,6 +207,11 @@ export function HistoryScreen({ today, days, onBack, onImport }: Props) {
               <SummaryRow key={m} title={formatMonthJa(m)} counts={months[m]} open={openKey === m} onToggle={() => toggle(m)} />
             ))}
           </ul>
+        )}
+        {Object.keys(days).length > 0 && (
+          <button type="button" className="delete-all" onClick={deleteAll}>
+            すべての記録を削除
+          </button>
         )}
       </div>
 

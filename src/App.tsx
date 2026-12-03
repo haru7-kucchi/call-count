@@ -7,11 +7,20 @@ import { canUndo, getDay } from './lib/store'
 
 export default function App() {
   const today = useToday()
-  const { data, record, undo, importData } = useCallData(today)
+  const { data, record, undo, importData, removeDay, removeAll } = useCallData(today)
   const [view, setView] = useState<'main' | 'history'>('main')
 
   if (view === 'history') {
-    return <HistoryScreen today={today} days={data.days} onBack={() => setView('main')} onImport={importData} />
+    return (
+      <HistoryScreen
+        today={today}
+        days={data.days}
+        onBack={() => setView('main')}
+        onImport={importData}
+        onDeleteDay={removeDay}
+        onDeleteAll={removeAll}
+      />
+    )
   }
 
   const last = data.undo[data.undo.length - 1]
