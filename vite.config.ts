@@ -2,7 +2,11 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
+// GitHub Pages では https://<user>.github.io/call-count/ 配下で配信されるため base を切り替える
+const base = process.env.GITHUB_PAGES ? '/call-count/' : '/'
+
 export default defineConfig({
+  base,
   plugins: [
     react(),
     VitePWA({
@@ -13,8 +17,8 @@ export default defineConfig({
         short_name: 'Call-Count',
         description: 'テレアポ営業専用のワンタッチ記録・集計アプリ',
         lang: 'ja',
-        start_url: '/',
-        scope: '/',
+        start_url: base,
+        scope: base,
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#f3f5f8',
@@ -31,6 +35,6 @@ export default defineConfig({
       },
     }),
   ],
-  server: { host: true },
-  preview: { host: true },
+  server: { host: true, allowedHosts: ['.app.github.dev'] },
+  preview: { host: true, allowedHosts: ['.app.github.dev'] },
 })
